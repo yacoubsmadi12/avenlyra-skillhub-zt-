@@ -1,1 +1,1 @@
-{"routes":[{"path":"/","title":"SkillHub Home"},{"path":"/404","title":"Not Found"}]}
+{"routes":[{"path":"/","title":"SkillHub Workspace"},{"path":"/login","title":"Sign in to SkillHub"},{"path":"/404","title":"Not Found"}]}
