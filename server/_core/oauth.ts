@@ -40,11 +40,18 @@ export function registerOAuthRoutes(app: Express) {
         return;
       }
 
+      const organizationSlug = process.env.MANUS_DEFAULT_ORGANIZATION_SLUG ?? "demo";
+      const organization = await db.getOrganizationBySlug(organizationSlug);
+      if (!organization) {
+        res.status(503).json({ error: "OAuth organization is not configured" });
+        return;
+      }
+
       await db.upsertUser({
+        organizationId: organization.id,
         openId: userInfo.openId,
-        name: userInfo.name || null,
-        email: userInfo.email ?? null,
-        loginMethod: userInfo.loginMethod ?? userInfo.platform ?? null,
+        name: userInfo.name || userInfo.email || "Manus User",
+        email: userInfo.email || `${userInfo.openId}@oauth.invalid`,
         lastSignedIn: new Date(),
       });
 

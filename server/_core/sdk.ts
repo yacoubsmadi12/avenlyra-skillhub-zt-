@@ -300,11 +300,13 @@ class SDKServer {
     if (!user) {
       try {
         const userInfo = await this.getUserInfoWithJwt(sessionToken ?? "");
+        const organization = await db.getOrganizationBySlug(process.env.MANUS_DEFAULT_ORGANIZATION_SLUG ?? "demo");
+        if (!organization) throw new Error("OAuth organization is not configured");
         await db.upsertUser({
+          organizationId: organization.id,
           openId: userInfo.openId,
-          name: userInfo.name || null,
-          email: userInfo.email ?? null,
-          loginMethod: userInfo.loginMethod ?? userInfo.platform ?? null,
+          name: userInfo.name || userInfo.email || "Manus User",
+          email: userInfo.email || `${userInfo.openId}@oauth.invalid`,
           lastSignedIn: signedInAt,
         });
         user = await db.getUserByOpenId(userInfo.openId);
@@ -318,10 +320,7 @@ class SDKServer {
       throw ForbiddenError("User not found");
     }
 
-    await db.upsertUser({
-      openId: user.openId,
-      lastSignedIn: signedInAt,
-    });
+    await db.upsertUser({ ...user, lastSignedIn: signedInAt });
 
     return user;
   }
@@ -343,9 +342,18 @@ function buildCronUser(
     id: -1,
     openId: userInfo.openId,
     name: userInfo.name || "Manus Scheduled Task",
-    email: null,
-    loginMethod: null,
-    role: "user",
+    organizationId: 0,
+    email: `${userInfo.openId}@scheduled.invalid`,
+    passwordHash: null,
+    employeeId: null,
+    department: null,
+    jobTitle: null,
+    location: null,
+    avatarUrl: null,
+    bio: null,
+    role: "employee",
+    status: "active",
+    points: 0,
     createdAt: now,
     updatedAt: now,
     lastSignedIn: now,

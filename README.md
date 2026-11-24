@@ -1,14 +1,36 @@
 # Avenlyra SkillHub
 
-React / Express / tRPC / Drizzle starter, adapted from the Sandbox web-db-user template.
+SaaS متعدد المؤسسات مبني على React وExpress وtRPC وDrizzle ORM، مع PostgreSQL كقاعدة البيانات الوحيدة لبيانات SkillHub.
 
-- `pnpm dev`: development server; honors `PORT` (default 3000).
-- `pnpm build` / `pnpm start`: build and serve `dist/index.js` and `dist/public/`.
-- `pnpm db:migrate`: apply checked-in migrations. `pnpm db:push`: generate and apply new schema changes.
-- `pnpm check` / `pnpm test`: types and application tests.
+## التشغيل
 
-Start with the Webdev skill's default-template guide. Platform login, storage, payments and service contracts live in its shared references; read the relevant capability before extending its helper.
+عيّن `POSTGRES_DATABASE_URL` ثم شغّل `pnpm db:migrate` و`pnpm db:seed`. لا يحتاج المشروع إلى قاعدة PostgreSQL محفوظة لدى المساعد؛ يكفي وضع الرابط عند النشر أو التشغيل. لا تستخدم `DATABASE_URL` لهذا التطبيق.
 
-`server/_core/publicConfig.ts` exposes only named public runtime values. Private keys stay server-side. The platform serves managed `/manus-storage/` assets; the application does not register a second proxy.
+## الحسابات التجريبية
 
-Platform configuration is readable and editable through `webdev.config`. Default settings are initial values, not enforced constraints. The agent may modify the files, commands and configuration or follow the flexible guide for another stack.
+بعد `pnpm db:seed` تصبح الحسابات التالية حقيقية داخل مؤسسة `demo`:
+
+| الدور | البريد | كلمة المرور |
+|---|---|---|
+| Admin | `admin@demo.skillhub.local` | `DemoAdmin123!` |
+| Employee | `employee@demo.skillhub.local` | `DemoEmployee123!` |
+| Mentor / Employee | `mentor@demo.skillhub.local` | `DemoMentor123!` |
+
+غيّر كلمات المرور قبل الاستخدام الإنتاجي.
+
+## الصلاحيات والعزل
+
+- **Admin:** إدارة المؤسسة والمستخدمين، الفيديوهات والمراجعة، التصنيفات، الطلبات، التقارير، النقاط، الإشعارات والتكاملات وسجل التدقيق.
+- **Employee:** إدارة الملف، رفع فيديوهاته، مشاهدة المحتوى المعتمد والبحث، المتابعة، طلب جلسات المعرفة، إدارة طلباته، الإنجازات والنقاط والإشعارات الخاصة به.
+
+تُحفظ جلسات Email/Password في `auth_sessions` وتُقرأ من cookie باسم `skillhub_session`. كل مستخدم وكل كيان تشغيلي مرتبط بـ `organizationId`، ويجب أن تقيد الاستعلامات المستقبلية بالمؤسسة قبل فحص الدور.
+
+## الأوامر
+
+- `pnpm dev`: خادم التطوير.
+- `pnpm build` / `pnpm start`: بناء وتشغيل الإنتاج.
+- `pnpm check` / `pnpm test`: فحص TypeScript والاختبارات.
+- `pnpm db:migrate`: تطبيق migrations PostgreSQL الموجودة.
+- `pnpm db:seed`: إنشاء مؤسسة Demo والحسابات والمحتوى الابتدائي.
+
+لا تضع `POSTGRES_DATABASE_URL` أو أي كلمة مرور في Git.
