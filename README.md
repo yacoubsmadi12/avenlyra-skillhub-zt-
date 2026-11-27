@@ -1,10 +1,17 @@
 # Avenlyra SkillHub
 
-SaaS متعدد المؤسسات مبني على React وExpress وtRPC وDrizzle ORM، مع PostgreSQL كقاعدة البيانات الوحيدة لبيانات SkillHub.
+SaaS متعدد المؤسسات مبني على React وExpress وtRPC وDrizzle ORM، مع MySQL managed من Manus كقاعدة البيانات الحالية لبيانات SkillHub.
 
 ## التشغيل
 
-عيّن `POSTGRES_DATABASE_URL` ثم شغّل `pnpm db:migrate` و`pnpm db:seed`. لا يحتاج المشروع إلى قاعدة PostgreSQL محفوظة لدى المساعد؛ يكفي وضع الرابط عند النشر أو التشغيل. لا تستخدم `DATABASE_URL` لهذا التطبيق.
+يستخدم التطبيق `DATABASE_URL` المتوفّر في بيئة Manus. لتجهيز جداول SkillHub وتشغيل بيانات Demo:
+
+```bash
+pnpm db:migrate
+pnpm db:seed
+```
+
+جداول SkillHub معزولة بأسماء تبدأ بـ `skillhub_` ولا تعدّل جدول `users` القديم الخاص بقالب Manus.
 
 ## الحسابات التجريبية
 
@@ -23,14 +30,14 @@ SaaS متعدد المؤسسات مبني على React وExpress وtRPC وDrizzl
 - **Admin:** إدارة المؤسسة والمستخدمين، الفيديوهات والمراجعة، التصنيفات، الطلبات، التقارير، النقاط، الإشعارات والتكاملات وسجل التدقيق.
 - **Employee:** إدارة الملف، رفع فيديوهاته، مشاهدة المحتوى المعتمد والبحث، المتابعة، طلب جلسات المعرفة، إدارة طلباته، الإنجازات والنقاط والإشعارات الخاصة به.
 
-تُحفظ جلسات Email/Password في `auth_sessions` وتُقرأ من cookie باسم `skillhub_session`. شاشة الدخول تقبل username أو البريد الإلكتروني ولا تعرض SSO أو Microsoft أو أي مزود خارجي. كل مستخدم وكل كيان تشغيلي مرتبط بـ `organizationId`، ويجب أن تقيد الاستعلامات المستقبلية بالمؤسسة قبل فحص الدور.
+تُحفظ جلسات Email/Password في `skillhub_auth_sessions` وتُقرأ من cookie باسم `skillhub_session`. شاشة الدخول تقبل username أو البريد الإلكتروني ولا تعرض SSO أو Microsoft أو أي مزود خارجي. كل مستخدم وكل كيان تشغيلي مرتبط بـ `organization_id`، ويجب أن تقيد الاستعلامات المستقبلية بالمؤسسة قبل فحص الدور.
 
 ## الأوامر
 
 - `pnpm dev`: خادم التطوير.
 - `pnpm build` / `pnpm start`: بناء وتشغيل الإنتاج.
 - `pnpm check` / `pnpm test`: فحص TypeScript والاختبارات.
-- `pnpm db:migrate`: تطبيق migrations PostgreSQL الموجودة.
+- `pnpm db:migrate`: إنشاء جداول MySQL الخاصة بـ SkillHub بشكل آمن وقابل لإعادة التشغيل.
 - `pnpm db:seed`: إنشاء مؤسسة Demo والحسابات والمحتوى الابتدائي.
 
-لا تضع `POSTGRES_DATABASE_URL` أو أي كلمة مرور في Git.
+لا تضع `DATABASE_URL` أو أي كلمة مرور في Git.

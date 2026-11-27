@@ -1,20 +1,20 @@
 import { and, eq, or } from "drizzle-orm";
-import { drizzle } from "drizzle-orm/node-postgres";
-import { Pool } from "pg";
+import { drizzle } from "drizzle-orm/mysql2";
+import mysql from "mysql2/promise";
 import { authSessions, organizations, type InsertUser, users } from "../drizzle/schema";
 import { ENV } from "./_core/env";
 
-let pool: Pool | null = null;
-let _db: ReturnType<typeof drizzle> | null = null;
+let pool: ReturnType<typeof mysql.createPool> | null = null;
+let _db: any = null;
 
 export async function getDb() {
-  const connectionString = process.env.POSTGRES_DATABASE_URL;
+  const connectionString = ENV.databaseUrl;
   if (!_db && connectionString) {
     try {
-      pool = new Pool({ connectionString, max: 10, idleTimeoutMillis: 30_000, connectionTimeoutMillis: 5_000 });
+      pool = mysql.createPool({ uri: connectionString, connectionLimit: 10, idleTimeout: 30, connectTimeout: 5_000 });
       _db = drizzle(pool);
     } catch (error) {
-      console.warn("[Database] Failed to connect to PostgreSQL:", error);
+      console.warn("[Database] Failed to connect to MySQL:", error);
       pool = null;
       _db = null;
     }
@@ -58,7 +58,7 @@ export async function getUserByEmail(email: string, organizationSlug?: string) {
 
 export async function createLocalSession(userId: number, sessionId: string, expiresAt: Date) {
   const db = await getDb();
-  if (!db) throw new Error("PostgreSQL is not configured. Set POSTGRES_DATABASE_URL.");
+  if (!db) throw new Error("MySQL is not configured. Set DATABASE_URL.");
   await db.insert(authSessions).values({ id: sessionId, userId, expiresAt });
 }
 
@@ -84,7 +84,7 @@ export async function deleteLocalSession(sessionId: string) {
 export async function upsertUser(user: InsertUser): Promise<void> {
   if (!user.organizationId || !user.email) throw new Error("organizationId and email are required");
   const db = await getDb();
-  if (!db) throw new Error("PostgreSQL is not configured. Set POSTGRES_DATABASE_URL.");
+  if (!db) throw new Error("MySQL is not configured. Set DATABASE_URL.");
   const existing = await getUserByEmail(user.email);
   if (existing) {
     await db.update(users).set({ ...user, updatedAt: new Date() }).where(eq(users.id, existing.id));
@@ -100,6 +100,6 @@ export async function getUserByOpenId(openId: string) {
   return result[0];
 }
 
-export function isPostgresConfigured() {
-  return Boolean(process.env.POSTGRES_DATABASE_URL || ENV.postgresDatabaseUrl);
+export function isDatabaseConfigured() {
+  return Boolean(ENV.databaseUrl);
 }

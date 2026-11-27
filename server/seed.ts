@@ -1,12 +1,14 @@
-import { getDb } from "./db";
+import { eq, and } from "drizzle-orm";
+import { closeDb, getDb } from "./db";
 import { organizations, users, videoCategories, skillVideos, notifications, pointTransactions } from "../drizzle/schema";
 import { hashPassword } from "./auth/local";
 
 async function seed() {
   const db = await getDb();
-  if (!db) throw new Error("POSTGRES_DATABASE_URL is required");
+  if (!db) throw new Error("DATABASE_URL is required");
 
-  const [organization] = await db.insert(organizations).values({ name: "Avenlyra Demo Organization", slug: "demo" }).onConflictDoUpdate({ target: organizations.slug, set: { name: "Avenlyra Demo Organization", updatedAt: new Date() } }).returning();
+  await db.insert(organizations).values({ name: "Avenlyra Demo Organization", slug: "demo" }).onDuplicateKeyUpdate({ set: { name: "Avenlyra Demo Organization", updatedAt: new Date() } });
+  const organization = (await db.select().from(organizations).where(eq(organizations.slug, "demo")).limit(1))[0];
   if (!organization) throw new Error("Could not create demo organization");
 
   const accounts = [
@@ -16,7 +18,9 @@ async function seed() {
   ];
   const seededUsers: Record<string, typeof users.$inferSelect> = {};
   for (const account of accounts) {
-    const [user] = await db.insert(users).values({ organizationId: organization.id, username: account.username, email: account.email, name: account.name, role: account.role, employeeId: account.employeeId, department: account.department, jobTitle: account.jobTitle, passwordHash: await hashPassword(account.password), status: "active" }).onConflictDoUpdate({ target: [users.organizationId, users.email], set: { username: account.username, name: account.name, role: account.role, passwordHash: await hashPassword(account.password), status: "active", updatedAt: new Date() } }).returning();
+    const passwordHash = await hashPassword(account.password);
+    await db.insert(users).values({ organizationId: organization.id, username: account.username, email: account.email, name: account.name, role: account.role, employeeId: account.employeeId, department: account.department, jobTitle: account.jobTitle, passwordHash, status: "active" }).onDuplicateKeyUpdate({ set: { username: account.username, name: account.name, role: account.role, passwordHash, status: "active", updatedAt: new Date() } });
+    const user = (await db.select().from(users).where(and(eq(users.organizationId, organization.id), eq(users.email, account.email))).limit(1))[0];
     if (user) seededUsers[account.email] = user;
   }
 
@@ -27,7 +31,8 @@ async function seed() {
   ];
   const categories = [];
   for (const category of categoryRows) {
-    const [row] = await db.insert(videoCategories).values({ organizationId: organization.id, ...category }).onConflictDoNothing().returning();
+    await db.insert(videoCategories).values({ organizationId: organization.id, ...category }).onDuplicateKeyUpdate({ set: { description: category.description, icon: category.icon, accentColor: category.accentColor, displayOrder: category.displayOrder } });
+    const row = (await db.select().from(videoCategories).where(and(eq(videoCategories.organizationId, organization.id), eq(videoCategories.name, category.name))).limit(1))[0];
     if (row) categories.push(row);
   }
   const fallbackCategory = categories[0];
@@ -37,7 +42,7 @@ async function seed() {
     await db.insert(skillVideos).values([
       { organizationId: organization.id, ownerId: mentor.id, categoryId: fallbackCategory.id, title: "Giving Feedback That Moves Work Forward", description: "A concise framework for clear, kind, actionable feedback.", status: "approved", isFeatured: true, durationSeconds: 420 },
       { organizationId: organization.id, ownerId: mentor.id, categoryId: fallbackCategory.id, title: "How to Run a Useful Knowledge Session", description: "Prepare, facilitate, and follow up on internal learning sessions.", status: "approved", durationSeconds: 510 },
-    ]).onConflictDoNothing();
+    ]).onDuplicateKeyUpdate({ set: { updatedAt: new Date() } });
   }
   if (employee) {
     await db.insert(notifications).values({ organizationId: organization.id, userId: employee.id, type: "welcome", title: "Welcome to SkillHub", body: "Explore the learning feed and complete your first skill path." });
@@ -46,7 +51,7 @@ async function seed() {
   console.log("Seed complete for organization: demo");
   console.log("Admin: admin / admin123");
   console.log("Employee: user / user123");
-  console.log("Mentor: mentor@demo.skillhub.local / DemoMentor123!");
+  console.log("Mentor: mentor / DemoMentor123!");
 }
 
-seed().catch(error => { console.error(error); process.exitCode = 1; });
+seed().catch(error => { console.error(error); process.exitCode = 1; }).finally(() => closeDb());
