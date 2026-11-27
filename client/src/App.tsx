@@ -53,7 +53,7 @@ function LoginPage({ error }: { error?: unknown }) {
           <div className="hidden shrink-0 lg:block">
             <div className="login-network-frame login-network-panel h-[390px] w-[254px]"><img src="/login-network.png" alt="People connected through organizational knowledge" className="h-full w-full object-cover" /></div>
           </div>
-        <section className="w-full max-w-[360px]">
+        <section className="login-form-panel w-full max-w-[360px]">
           <div className="mb-5 flex items-center gap-3 lg:hidden"><BrandMark /><div><div className="text-lg font-extrabold">Avenlyra</div><div className="text-xl font-black text-[#20d3c4]">SkillHub</div></div></div>
           <div className="login-card rounded-[24px] border border-slate-200/80 bg-[#f8fbfd] p-5 text-slate-900 sm:p-6">
             <div className="flex items-center justify-center gap-2 text-[#079f9a]"><BrandMark /><div className="text-base font-extrabold leading-none">Avenlyra<br /><span className="text-[1.4rem] text-[#09a9a8]">SkillHub</span></div></div>
@@ -66,6 +66,7 @@ function LoginPage({ error }: { error?: unknown }) {
               <div className="flex items-center justify-between px-1 text-[11px] text-slate-500"><label className="flex items-center gap-2"><input type="checkbox" className="h-3.5 w-3.5 rounded border-slate-300" />Remember Me</label><span className="cursor-default text-slate-400">Forgot Password?</span></div>
               <Button type="submit" disabled={localLogin.isPending} className="h-10 w-full rounded-lg bg-[#09aaa5] text-sm font-bold text-white shadow-[0_6px_16px_rgba(9,170,165,.2)] hover:bg-[#078f8b]">{localLogin.isPending ? "Signing in…" : "Sign In"}</Button>
             </form>
+            <div className="mt-auto pt-6 text-center text-[10px] leading-5 text-slate-400"><ShieldCheck className="mx-auto mb-1 h-3.5 w-3.5 text-[#09aaa5]" />Secure Email/Password access for invited organization members.</div>
           </div>
           <p className="mt-5 text-center text-[10px] leading-5 text-[#8eafb4]">Access is limited to invited members of your organization.</p>
         </section>
