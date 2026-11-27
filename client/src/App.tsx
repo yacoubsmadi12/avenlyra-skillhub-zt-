@@ -58,7 +58,7 @@ function LoginPage({ error }: { error?: unknown }) {
         </section>
         <div className="login-composite w-full max-w-[430px] lg:flex lg:max-w-none">
           <div className="hidden shrink-0 lg:block">
-            <div className="login-network-frame login-network-panel h-[390px] w-[224px] xl:h-[410px] xl:w-[246px]"><img src="/login-network.png" alt="People connected through organizational knowledge" className="h-full w-full object-cover" /></div>
+            <div className="login-network-frame login-network-panel w-[224px] xl:w-[246px]"><img src="/login-network.png" alt="People connected through organizational knowledge" className="h-full w-full object-cover" /></div>
           </div>
         <section className="w-full max-w-[430px]">
           <div className="mb-5 flex items-center gap-3 lg:hidden"><BrandMark /><div><div className="text-lg font-extrabold">Avenlyra</div><div className="text-xl font-black text-[#20d3c4]">SkillHub</div></div></div>
@@ -70,7 +70,6 @@ function LoginPage({ error }: { error?: unknown }) {
             <form onSubmit={submitLocalLogin} className="mt-6 space-y-3">
               <div><Label htmlFor="email" className="sr-only">Email Address</Label><Input id="email" type="email" value={email} onChange={event => setEmail(event.target.value)} placeholder="✉  Email Address" className="h-11 rounded-lg bg-white" required /></div>
               <div><Label htmlFor="password" className="sr-only">Password</Label><Input id="password" type="password" value={password} onChange={event => setPassword(event.target.value)} placeholder="♙  Password" className="h-11 rounded-lg bg-white" required /></div>
-              <div><Label htmlFor="org" className="sr-only">Organization</Label><Input id="org" value={organizationSlug} onChange={event => setOrganizationSlug(event.target.value)} placeholder="Organization slug" className="h-9 rounded-lg bg-white text-xs" /></div>
               <div className="flex items-center justify-between px-1 text-[11px] text-slate-500"><label className="flex items-center gap-2"><input type="checkbox" className="h-3.5 w-3.5 rounded border-slate-300" />Remember Me</label><span className="cursor-default text-slate-400">Forgot Password?</span></div>
               <Button type="submit" disabled={localLogin.isPending} className="h-11 w-full rounded-lg bg-[#09aaa5] text-sm font-bold text-white shadow-[0_6px_16px_rgba(9,170,165,.2)] hover:bg-[#078f8b]">{localLogin.isPending ? "Signing in…" : "Sign In"}</Button>
             </form>
