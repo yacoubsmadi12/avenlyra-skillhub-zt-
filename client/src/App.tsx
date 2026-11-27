@@ -44,15 +44,17 @@ function LoginPage({ error }: { error?: unknown }) {
   const loginError = error instanceof Error ? error.message : "";
 
   return (
-    <div className="relative min-h-screen overflow-hidden bg-[#062b45] text-white">
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_10%_20%,rgba(19,190,183,.16),transparent_28%),radial-gradient(circle_at_80%_80%,rgba(28,104,168,.2),transparent_35%)]" />
+    <div className="login-scene relative min-h-screen overflow-hidden bg-[#062b45] text-white">
+      <div className="login-orb login-orb-one" />
+      <div className="login-orb login-orb-two" />
+      <div className="login-grid" />
       <div className="relative mx-auto flex min-h-screen max-w-[1180px] items-center justify-center gap-12 px-5 py-8 lg:justify-between lg:px-10">
         <section className="hidden max-w-[470px] lg:block">
           <div className="flex items-center gap-4"><BrandMark /><div><div className="text-2xl font-extrabold tracking-[-.04em]">Avenlyra</div><div className="text-4xl font-black leading-none tracking-[-.06em] text-[#20d3c4]">SkillHub</div></div></div>
           <h1 className="mt-14 max-w-md text-4xl font-extrabold leading-[1.06] tracking-[-.05em]">Discover Skills &amp; Expertise<br />Across Your Organization</h1>
           <div className="mt-8 h-1 w-20 rounded-full bg-[#20d3c4]" />
           <p className="mt-4 text-2xl font-semibold text-[#8dece4]">Who knows what?</p>
-          <div className="relative mt-12 h-36 w-[310px] opacity-80"><div className="absolute left-8 top-14 h-px w-64 rotate-[-13deg] bg-[#4d91ae]/70" /><div className="absolute left-12 top-14 h-px w-52 rotate-[20deg] bg-[#4d91ae]/70" /><div className="absolute left-24 top-3 h-px w-40 rotate-[42deg] bg-[#4d91ae]/70" /><UsersRound className="absolute left-0 top-16 h-16 w-16 text-[#19c8c0]" /><UsersRound className="absolute left-28 top-0 h-14 w-14 text-[#75dce0]" /><UsersRound className="absolute right-0 top-12 h-16 w-16 text-[#19c8c0]" /></div>
+          <div className="relative mt-8 flex items-center gap-5"><div className="login-network-frame"><img src="/login-network.png" alt="People connected through organizational knowledge" className="h-full w-full object-cover" /></div><div className="relative h-32 w-28 opacity-80"><div className="absolute left-1 top-14 h-px w-24 rotate-[-18deg] bg-[#4d91ae]/70" /><div className="absolute left-2 top-14 h-px w-24 rotate-[28deg] bg-[#4d91ae]/70" /><UsersRound className="absolute left-0 top-16 h-12 w-12 text-[#19c8c0]" /><UsersRound className="absolute right-0 top-0 h-11 w-11 text-[#75dce0]" /></div></div>
         </section>
         <section className="w-full max-w-[430px]">
           <div className="mb-5 flex items-center gap-3 lg:hidden"><BrandMark /><div><div className="text-lg font-extrabold">Avenlyra</div><div className="text-xl font-black text-[#20d3c4]">SkillHub</div></div></div>

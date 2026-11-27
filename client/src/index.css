@@ -98,6 +98,20 @@ button:not(:disabled), [role="button"]:not([aria-disabled="true"]), [type="butto
 
 @keyframes pulse-soft { 0%, 100% { box-shadow: 0 0 0 0 rgba(32, 199, 181, .18); } 50% { box-shadow: 0 0 0 6px rgba(32, 199, 181, 0); } }
 @keyframes rise-in { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes login-drift-one { 0%, 100% { transform: translate3d(-8%, -4%, 0) scale(1); } 50% { transform: translate3d(16%, 12%, 0) scale(1.16); } }
+@keyframes login-drift-two { 0%, 100% { transform: translate3d(8%, 8%, 0) scale(1.05); } 50% { transform: translate3d(-18%, -12%, 0) scale(.9); } }
+@keyframes login-grid-drift { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(44px, 28px, 0); } }
+
+.login-scene { isolation: isolate; }
+.login-orb { position: absolute; z-index: -1; width: 34rem; height: 34rem; border-radius: 999px; filter: blur(8px); opacity: .3; pointer-events: none; }
+.login-orb-one { top: -14rem; left: -10rem; background: radial-gradient(circle, rgba(20, 211, 196, .55), rgba(20, 211, 196, 0) 68%); animation: login-drift-one 14s ease-in-out infinite; }
+.login-orb-two { right: -12rem; bottom: -16rem; background: radial-gradient(circle, rgba(45, 132, 220, .5), rgba(45, 132, 220, 0) 68%); animation: login-drift-two 18s ease-in-out infinite; }
+.login-grid { position: absolute; z-index: -1; inset: -20%; opacity: .12; pointer-events: none; background-image: linear-gradient(rgba(145, 231, 241, .3) 1px, transparent 1px), linear-gradient(90deg, rgba(145, 231, 241, .3) 1px, transparent 1px); background-size: 72px 72px; mask-image: radial-gradient(ellipse at center, black 0%, transparent 68%); animation: login-grid-drift 24s linear infinite alternate; }
+.login-network-frame { width: 158px; height: 244px; overflow: hidden; border: 1px solid rgba(123, 226, 232, .7); border-radius: 22px; box-shadow: 0 0 34px rgba(31, 203, 200, .2); transform: perspective(800px) rotateY(7deg); animation: pulse-soft 4s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .login-orb-one, .login-orb-two, .login-grid, .login-network-frame { animation: none; }
+}
 
 main > * { animation: rise-in .3s ease-out both; }
 
