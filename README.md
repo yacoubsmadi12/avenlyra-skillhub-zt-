@@ -10,7 +10,7 @@ SaaS متعدد المؤسسات مبني على React وExpress وtRPC وDrizzl
 
 بعد `pnpm db:seed` تصبح الحسابات التالية حقيقية داخل مؤسسة `demo`:
 
-| الدور | البريد | كلمة المرور |
+| الدور | Username | كلمة المرور |
 |---|---|---|
 | Admin | `admin` | `admin123` |
 | Employee | `user` | `user123` |
