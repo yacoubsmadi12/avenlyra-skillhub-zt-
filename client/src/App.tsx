@@ -56,12 +56,13 @@ function LoginPage({ error }: { error?: unknown }) {
           <p className="mt-4 text-2xl font-semibold text-[#8dece4]">Who knows what?</p>
           <div className="relative mt-12 h-32 w-44 opacity-80"><div className="absolute left-1 top-14 h-px w-40 rotate-[-18deg] bg-[#4d91ae]/70" /><div className="absolute left-2 top-14 h-px w-36 rotate-[28deg] bg-[#4d91ae]/70" /><UsersRound className="absolute left-0 top-16 h-12 w-12 text-[#19c8c0]" /><UsersRound className="absolute left-16 top-0 h-11 w-11 text-[#75dce0]" /><UsersRound className="absolute right-0 top-12 h-12 w-12 text-[#19c8c0]" /></div>
         </section>
-        <div className="hidden shrink-0 lg:block">
-          <div className="login-network-frame h-[390px] w-[224px] xl:h-[410px] xl:w-[246px]"><img src="/login-network.png" alt="People connected through organizational knowledge" className="h-full w-full object-cover" /></div>
-        </div>
+        <div className="login-composite w-full max-w-[430px] lg:flex lg:max-w-none">
+          <div className="hidden shrink-0 lg:block">
+            <div className="login-network-frame login-network-panel h-[390px] w-[224px] xl:h-[410px] xl:w-[246px]"><img src="/login-network.png" alt="People connected through organizational knowledge" className="h-full w-full object-cover" /></div>
+          </div>
         <section className="w-full max-w-[430px]">
           <div className="mb-5 flex items-center gap-3 lg:hidden"><BrandMark /><div><div className="text-lg font-extrabold">Avenlyra</div><div className="text-xl font-black text-[#20d3c4]">SkillHub</div></div></div>
-          <div className="rounded-[24px] border border-slate-200/80 bg-[#f8fbfd] p-7 text-slate-900 shadow-[0_30px_80px_rgba(0,0,0,.3)] sm:p-9">
+          <div className="login-card rounded-[24px] border border-slate-200/80 bg-[#f8fbfd] p-7 text-slate-900 shadow-[0_30px_80px_rgba(0,0,0,.3)] sm:p-9">
             <div className="flex items-center justify-center gap-2 text-[#079f9a]"><BrandMark /><div className="text-lg font-extrabold leading-none">Avenlyra<br /><span className="text-2xl text-[#09a9a8]">SkillHub</span></div></div>
             <h2 className="mt-8 text-center text-2xl font-extrabold tracking-[-.04em] text-[#12364a]">Welcome Back</h2>
             <p className="mt-2 text-center text-xs leading-5 text-slate-500">Find the right expertise, connect with colleagues,<br />and unlock internal knowledge.</p>
@@ -78,6 +79,7 @@ function LoginPage({ error }: { error?: unknown }) {
           </div>
           <p className="mt-5 text-center text-[10px] leading-5 text-[#8eafb4]">Access is limited to invited members of your organization.</p>
         </section>
+        </div>
       </div>
     </div>
   );
