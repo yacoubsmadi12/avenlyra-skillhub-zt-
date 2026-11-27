@@ -19,7 +19,7 @@ function BrandMark() {
 }
 
 function LoginPage({ error }: { error?: unknown }) {
-  const [email, setEmail] = useState("");
+  const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
   const [localError, setLocalError] = useState("");
   const localLogin = trpc.auth.localLogin.useMutation({
@@ -32,7 +32,7 @@ function LoginPage({ error }: { error?: unknown }) {
   const submitLocalLogin = (event: React.FormEvent) => {
     event.preventDefault();
     setLocalError("");
-    localLogin.mutate({ email, password, organizationSlug: "demo" });
+    localLogin.mutate({ email: identifier, password, organizationSlug: "demo" });
   };
   const loginError = error instanceof Error ? error.message : "";
 
@@ -61,7 +61,7 @@ function LoginPage({ error }: { error?: unknown }) {
             <p className="mt-2 text-center text-xs leading-5 text-slate-500">Find the right expertise, connect with colleagues,<br />and unlock internal knowledge.</p>
             {(loginError || localError) && <div className="mt-5 flex gap-2 rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-700"><AlertCircle className="mt-0.5 h-4 w-4 shrink-0" /><span>{loginError || localError}</span></div>}
             <form onSubmit={submitLocalLogin} className="mt-5 space-y-3">
-              <div><Label htmlFor="email" className="sr-only">Email Address</Label><Input id="email" type="email" value={email} onChange={event => setEmail(event.target.value)} placeholder="✉  Email Address" className="h-10 rounded-lg bg-white" required /></div>
+              <div><Label htmlFor="identifier" className="sr-only">Username or Email Address</Label><Input id="identifier" type="text" value={identifier} onChange={event => setIdentifier(event.target.value)} placeholder="✉  Username or Email Address" className="h-10 rounded-lg bg-white" required /></div>
               <div><Label htmlFor="password" className="sr-only">Password</Label><Input id="password" type="password" value={password} onChange={event => setPassword(event.target.value)} placeholder="♙  Password" className="h-10 rounded-lg bg-white" required /></div>
               <div className="flex items-center justify-between px-1 text-[11px] text-slate-500"><label className="flex items-center gap-2"><input type="checkbox" className="h-3.5 w-3.5 rounded border-slate-300" />Remember Me</label><span className="cursor-default text-slate-400">Forgot Password?</span></div>
               <Button type="submit" disabled={localLogin.isPending} className="h-10 w-full rounded-lg bg-[#09aaa5] text-sm font-bold text-white shadow-[0_6px_16px_rgba(9,170,165,.2)] hover:bg-[#078f8b]">{localLogin.isPending ? "Signing in…" : "Sign In"}</Button>

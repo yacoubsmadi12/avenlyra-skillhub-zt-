@@ -1,4 +1,4 @@
-import { and, eq } from "drizzle-orm";
+import { and, eq, or } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { Pool } from "pg";
 import { authSessions, organizations, type InsertUser, users } from "../drizzle/schema";
@@ -45,7 +45,8 @@ export async function getUserById(id: number) {
 export async function getUserByEmail(email: string, organizationSlug?: string) {
   const db = await getDb();
   if (!db) return undefined;
-  const conditions = [eq(users.email, email.toLowerCase().trim())];
+  const identifier = email.toLowerCase().trim();
+  const conditions = [or(eq(users.email, identifier), eq(users.username, identifier))!];
   if (organizationSlug) {
     const organization = await getOrganizationBySlug(organizationSlug);
     if (!organization) return undefined;

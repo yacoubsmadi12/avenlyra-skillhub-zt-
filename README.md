@@ -12,9 +12,9 @@ SaaS متعدد المؤسسات مبني على React وExpress وtRPC وDrizzl
 
 | الدور | البريد | كلمة المرور |
 |---|---|---|
-| Admin | `admin@demo.skillhub.local` | `DemoAdmin123!` |
-| Employee | `employee@demo.skillhub.local` | `DemoEmployee123!` |
-| Mentor / Employee | `mentor@demo.skillhub.local` | `DemoMentor123!` |
+| Admin | `admin` | `admin123` |
+| Employee | `user` | `user123` |
+| Mentor / Employee | `mentor` | `DemoMentor123!` |
 
 غيّر كلمات المرور قبل الاستخدام الإنتاجي.
 
@@ -23,7 +23,7 @@ SaaS متعدد المؤسسات مبني على React وExpress وtRPC وDrizzl
 - **Admin:** إدارة المؤسسة والمستخدمين، الفيديوهات والمراجعة، التصنيفات، الطلبات، التقارير، النقاط، الإشعارات والتكاملات وسجل التدقيق.
 - **Employee:** إدارة الملف، رفع فيديوهاته، مشاهدة المحتوى المعتمد والبحث، المتابعة، طلب جلسات المعرفة، إدارة طلباته، الإنجازات والنقاط والإشعارات الخاصة به.
 
-تُحفظ جلسات Email/Password في `auth_sessions` وتُقرأ من cookie باسم `skillhub_session`. شاشة الدخول لا تعرض SSO أو Microsoft أو أي مزود خارجي؛ Email/Password هو مسار الدخول الوحيد للمستخدم. كل مستخدم وكل كيان تشغيلي مرتبط بـ `organizationId`، ويجب أن تقيد الاستعلامات المستقبلية بالمؤسسة قبل فحص الدور.
+تُحفظ جلسات Email/Password في `auth_sessions` وتُقرأ من cookie باسم `skillhub_session`. شاشة الدخول تقبل username أو البريد الإلكتروني ولا تعرض SSO أو Microsoft أو أي مزود خارجي. كل مستخدم وكل كيان تشغيلي مرتبط بـ `organizationId`، ويجب أن تقيد الاستعلامات المستقبلية بالمؤسسة قبل فحص الدور.
 
 ## الأوامر
 

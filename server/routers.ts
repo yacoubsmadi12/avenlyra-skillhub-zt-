@@ -7,9 +7,9 @@ import { systemRouter } from "./_core/systemRouter";
 import { publicProcedure, router } from "./_core/trpc";
 
 const demoAccounts = [
-  { role: "admin" as const, name: "Demo Admin", email: "admin@demo.skillhub.local", password: "DemoAdmin123!", organizationSlug: "demo" },
-  { role: "employee" as const, name: "Demo Employee", email: "employee@demo.skillhub.local", password: "DemoEmployee123!", organizationSlug: "demo" },
-  { role: "employee" as const, name: "Demo Mentor", email: "mentor@demo.skillhub.local", password: "DemoMentor123!", organizationSlug: "demo" },
+  { role: "admin" as const, username: "admin", name: "Demo Admin", email: "admin@demo.skillhub.local", password: "admin123", organizationSlug: "demo" },
+  { role: "employee" as const, username: "user", name: "Demo Employee", email: "user@demo.skillhub.local", password: "user123", organizationSlug: "demo" },
+  { role: "employee" as const, username: "mentor", name: "Demo Mentor", email: "mentor@demo.skillhub.local", password: "DemoMentor123!", organizationSlug: "demo" },
 ];
 
 export const appRouter = router({
@@ -18,10 +18,10 @@ export const appRouter = router({
     me: publicProcedure.query(opts => opts.ctx.user),
     demoAccounts: publicProcedure.query(() => demoAccounts.map(({ password: _password, ...account }) => account)),
     localLogin: publicProcedure
-      .input(z.object({ email: z.string().email(), password: z.string().min(1), organizationSlug: z.string().min(1).default("demo") }))
+      .input(z.object({ email: z.string().min(1), password: z.string().min(1), organizationSlug: z.string().min(1).default("demo") }))
       .mutation(async ({ input, ctx }) => {
         const result = await createPasswordSession(input.email, input.password, input.organizationSlug);
-        if (!result) return { success: false as const, error: "Invalid email, password, organization, or inactive account." };
+        if (!result) return { success: false as const, error: "Invalid username/email, password, organization, or inactive account." };
         const cookieOptions = getSessionCookieOptions(ctx.req);
         ctx.res.cookie(LOCAL_SESSION_COOKIE_NAME, result.sessionId, { ...cookieOptions, maxAge: 1000 * 60 * 60 * 24 * 30 });
         return { success: true as const, user: result.user };

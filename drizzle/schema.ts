@@ -18,6 +18,7 @@ export const users = pgTable("users", {
   id: serial("id").primaryKey(),
   organizationId: integer("organization_id").notNull().references(() => organizations.id),
   openId: varchar("open_id", { length: 128 }).unique(),
+  username: varchar("username", { length: 80 }),
   email: varchar("email", { length: 320 }).notNull(),
   passwordHash: text("password_hash"),
   name: varchar("name", { length: 180 }).notNull(),
@@ -33,7 +34,10 @@ export const users = pgTable("users", {
   lastSignedIn: timestamp("last_signed_in", { withTimezone: true }),
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
-}, table => ({ emailOrgIdx: uniqueIndex("users_org_email_idx").on(table.organizationId, table.email) }));
+}, table => ({
+  emailOrgIdx: uniqueIndex("users_org_email_idx").on(table.organizationId, table.email),
+  usernameOrgIdx: uniqueIndex("users_org_username_idx").on(table.organizationId, table.username),
+}));
 
 export const authSessions = pgTable("auth_sessions", {
   id: varchar("id", { length: 96 }).primaryKey(),

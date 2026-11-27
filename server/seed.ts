@@ -10,13 +10,13 @@ async function seed() {
   if (!organization) throw new Error("Could not create demo organization");
 
   const accounts = [
-    { email: "admin@demo.skillhub.local", name: "Demo Admin", role: "admin" as const, employeeId: "ADM-001", department: "People & Culture", jobTitle: "Learning Administrator", password: "DemoAdmin123!" },
-    { email: "employee@demo.skillhub.local", name: "Demo Employee", role: "employee" as const, employeeId: "EMP-001", department: "Product", jobTitle: "Product Designer", password: "DemoEmployee123!" },
-    { email: "mentor@demo.skillhub.local", name: "Demo Mentor", role: "employee" as const, employeeId: "MNT-001", department: "Engineering", jobTitle: "Senior Engineering Mentor", password: "DemoMentor123!" },
+    { username: "admin", email: "admin@demo.skillhub.local", name: "Demo Admin", role: "admin" as const, employeeId: "ADM-001", department: "People & Culture", jobTitle: "Learning Administrator", password: "admin123" },
+    { username: "user", email: "user@demo.skillhub.local", name: "Demo Employee", role: "employee" as const, employeeId: "EMP-001", department: "Product", jobTitle: "Product Designer", password: "user123" },
+    { username: "mentor", email: "mentor@demo.skillhub.local", name: "Demo Mentor", role: "employee" as const, employeeId: "MNT-001", department: "Engineering", jobTitle: "Senior Engineering Mentor", password: "DemoMentor123!" },
   ];
   const seededUsers: Record<string, typeof users.$inferSelect> = {};
   for (const account of accounts) {
-    const [user] = await db.insert(users).values({ organizationId: organization.id, email: account.email, name: account.name, role: account.role, employeeId: account.employeeId, department: account.department, jobTitle: account.jobTitle, passwordHash: await hashPassword(account.password), status: "active" }).onConflictDoUpdate({ target: [users.organizationId, users.email], set: { name: account.name, role: account.role, passwordHash: await hashPassword(account.password), status: "active", updatedAt: new Date() } }).returning();
+    const [user] = await db.insert(users).values({ organizationId: organization.id, username: account.username, email: account.email, name: account.name, role: account.role, employeeId: account.employeeId, department: account.department, jobTitle: account.jobTitle, passwordHash: await hashPassword(account.password), status: "active" }).onConflictDoUpdate({ target: [users.organizationId, users.email], set: { username: account.username, name: account.name, role: account.role, passwordHash: await hashPassword(account.password), status: "active", updatedAt: new Date() } }).returning();
     if (user) seededUsers[account.email] = user;
   }
 
@@ -32,7 +32,7 @@ async function seed() {
   }
   const fallbackCategory = categories[0];
   const mentor = seededUsers["mentor@demo.skillhub.local"];
-  const employee = seededUsers["employee@demo.skillhub.local"];
+  const employee = seededUsers["user@demo.skillhub.local"];
   if (mentor && fallbackCategory) {
     await db.insert(skillVideos).values([
       { organizationId: organization.id, ownerId: mentor.id, categoryId: fallbackCategory.id, title: "Giving Feedback That Moves Work Forward", description: "A concise framework for clear, kind, actionable feedback.", status: "approved", isFeatured: true, durationSeconds: 420 },
@@ -44,8 +44,8 @@ async function seed() {
     await db.insert(pointTransactions).values({ organizationId: organization.id, userId: employee.id, points: 50, activity: "welcome_bonus" });
   }
   console.log("Seed complete for organization: demo");
-  console.log("Admin: admin@demo.skillhub.local / DemoAdmin123!");
-  console.log("Employee: employee@demo.skillhub.local / DemoEmployee123!");
+  console.log("Admin: admin / admin123");
+  console.log("Employee: user / user123");
   console.log("Mentor: mentor@demo.skillhub.local / DemoMentor123!");
 }
 
