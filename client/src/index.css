@@ -168,3 +168,17 @@ main > * { animation: rise-in .3s ease-out both; }
   @media (min-width: 640px) { .container { padding-inline: 1.5rem; } }
   @media (min-width: 1024px) { .container { padding-inline: 2rem; max-width: 1280px; } }
 }
+
+/* Mobile-first vertical knowledge feed */
+.tiktok-feed { scroll-snap-type: y mandatory; }
+.tiktok-card { animation: float-in .35s ease-out both; }
+.tiktok-action { display: flex; min-width: 42px; flex-direction: column; align-items: center; gap: 3px; border: 0; border-radius: 999px; padding: 8px 6px; color: rgba(255,255,255,.9); background: rgba(0,0,0,.22); font-size: 9px; font-weight: 800; backdrop-filter: blur(10px); transition: transform .2s ease, background-color .2s ease, color .2s ease; }
+.tiktok-action:hover { transform: scale(1.08); background: rgba(0,0,0,.38); color: #fff; }
+@media (max-width: 640px) {
+  .tiktok-feed { margin-inline: -1rem; padding-inline: 0; }
+  .tiktok-card { min-height: calc(100svh - 168px); height: calc(100svh - 168px); border-radius: 0; }
+  .tiktok-feed > div { scroll-snap-align: start; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tiktok-card, .tiktok-action { animation: none; transition: none; }
+}

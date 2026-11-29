@@ -33,7 +33,7 @@
 
 ## Employee top-navigation workspace
 - [ ] A regular employee lands on a polished workspace with animated top navigation for `Feed`, `Search`, `Upload`, `Saved`, and `Requests`, plus a profile entry.
-- [ ] Feed shows user-posted videos and category chips; selecting a category filters the visible videos to that category.
+- [x] Feed shows user-posted videos in a mobile-first TikTok-style vertical snap feed with prominent video cards, side actions, and category chips; selecting a category filters the visible videos to that category.
 - [ ] Search supports finding an employee, a specific video, or a skill, with visible result-type filters.
 - [ ] Upload lets an employee choose a video, enter title and description, add hashtags, choose a category, choose a video background color, and submit it for review.
 - [ ] Saved lists bookmarked videos; Requests separates received and sent requests with status labels.
