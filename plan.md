@@ -39,3 +39,7 @@ The first implementation will make the core journeys legible and clickable in Pr
 ## Employee workspace refinement
 
 The employee experience is refined into a horizontal top-navigation workspace with animated active states for Feed, Search, Upload, Saved, and Requests, plus a profile menu. Feed is now a mobile-first TikTok-style vertical video experience with category chips, snap scrolling, one prominent video per viewport, and side actions for Like, Save, Comments, and Request help. Search covers people, videos, and skills. Upload exposes file selection, title, description, hashtags, category, and background-color controls with a pending-review confirmation. Saved and Requests have focused empty/data states. Profile includes editable title/photo affordances, followers, experience, level progress, badges, LinkedIn badge sharing, and My Videos. These interactions remain local UI state until the matching server CRUD procedures are implemented.
+
+## Visual refinement direction
+
+The shared visual system now uses Manrope with IBM Plex Sans Arabic fallback, a calmer warm-green workspace background, a navy/teal accent hierarchy, lighter borders, and restrained radii. Internal employee surfaces are intentionally differentiated: Feed remains immersive and mobile-first, Search is discovery-oriented, Upload reads as a contribution studio, Saved as a personal library, Requests as an operational queue, Profile as a professional identity page, and Admin as a compact operations center.
