@@ -303,3 +303,12 @@ h1, h2, h3, h4 { font-family: Manrope, "IBM Plex Sans Arabic", ui-sans-serif, sa
 @keyframes scene-hero-glow { 0%, 100% { opacity: .28; transform: translate(-50%, -50%) scale(.8); } 50% { opacity: .88; transform: translate(-50%, -50%) scale(1.2); } }
 @media (max-width: 700px) { .scene-hero { display: block; } .scene-hero-copy { padding: 20px; } .scene-hero-art { min-height: 94px; } .scene-hero-wash, .scene-hero-saved .scene-hero-wash, .scene-hero-requests .scene-hero-wash { background: linear-gradient(180deg, rgba(245,249,248,.12), transparent); } }
 @media (prefers-reduced-motion: reduce) { .scene-hero-art img, .scene-hero-dot, .scene-hero-spark, .scene-hero-glow { animation: none !important; } }
+
+/* Compact admin controls keep the unified workspace readable. */
+.admin-embedded { animation: admin-panel-in 260ms ease-out both; }
+.admin-tools-bar { background: linear-gradient(135deg, rgba(255,255,255,.98), rgba(245,252,251,.98)); }
+.admin-nav-item { min-height: 34px; }
+.admin-nav-item.active { animation: admin-nav-pop 260ms ease-out both; }
+@keyframes admin-panel-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes admin-nav-pop { from { transform: scale(.97); } to { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .admin-embedded, .admin-nav-item.active { animation: none !important; } }
