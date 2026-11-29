@@ -5,11 +5,18 @@ import { ENV } from "./_core/env";
 
 async function migrate() {
   if (!ENV.databaseUrl) throw new Error("DATABASE_URL is required");
-  const sql = await fs.readFile(path.resolve("drizzle/0000_skillhub_mysql.sql"), "utf8");
   const connection = await mysql.createConnection({ uri: ENV.databaseUrl, multipleStatements: true });
   try {
-    await connection.query(sql);
-    console.log("MySQL migration complete: SkillHub tables are ready.");
+    const baseSql = await fs.readFile(path.resolve("drizzle/0000_skillhub_mysql.sql"), "utf8");
+    await connection.query(baseSql);
+    await connection.query("CREATE TABLE IF NOT EXISTS skillhub_schema_migrations (name varchar(120) PRIMARY KEY, applied_at timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP)");
+    const [rows] = await connection.query("SELECT name FROM skillhub_schema_migrations WHERE name = '0001_skillhub_admin_features'");
+    if (!(rows as Array<{ name: string }>).length) {
+      const featureSql = await fs.readFile(path.resolve("drizzle/0001_skillhub_admin_features.sql"), "utf8");
+      await connection.query(featureSql);
+      await connection.query("INSERT INTO skillhub_schema_migrations (name) VALUES ('0001_skillhub_admin_features')");
+    }
+    console.log("MySQL migration complete: SkillHub tables and admin features are ready.");
   } finally {
     await connection.end();
   }

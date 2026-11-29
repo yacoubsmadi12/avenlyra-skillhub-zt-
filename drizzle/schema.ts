@@ -1,4 +1,4 @@
-import { boolean, int, mysqlEnum, mysqlTable, text, timestamp, uniqueIndex, varchar } from "drizzle-orm/mysql-core";
+import { boolean, int, json, mysqlEnum, mysqlTable, text, timestamp, uniqueIndex, varchar } from "drizzle-orm/mysql-core";
 
 export const userRoleValues = ["admin", "employee"] as const;
 export const userStatusValues = ["active", "inactive", "invited"] as const;
@@ -10,6 +10,7 @@ export const organizations = mysqlTable("organizations", {
   name: varchar("name", { length: 180 }).notNull(),
   slug: varchar("slug", { length: 120 }).notNull().unique(),
   logoUrl: text("logo_url"),
+  autoApproveVideos: boolean("auto_approve_videos").default(false).notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().onUpdateNow().notNull(),
 });
@@ -65,6 +66,7 @@ export const skillVideos = mysqlTable("skillhub_skill_videos", {
   categoryId: int("category_id").references(() => videoCategories.id),
   title: varchar("title", { length: 220 }).notNull(),
   description: text("description").notNull(),
+  hashtags: text("hashtags"),
   storageKey: text("storage_key"),
   thumbnailKey: text("thumbnail_key"),
   status: mysqlEnum("status", videoStatusValues).default("pending").notNull(),
@@ -101,6 +103,14 @@ export const assistanceRequests = mysqlTable("skillhub_assistance_requests", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
+export const requestMessages = mysqlTable("skillhub_request_messages", {
+  id: int("id").autoincrement().primaryKey(),
+  requestId: int("request_id").notNull().references(() => assistanceRequests.id, { onDelete: "cascade" }),
+  authorId: int("author_id").notNull().references(() => users.id),
+  body: text("body").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
 export const notifications = mysqlTable("skillhub_notifications", {
   id: int("id").autoincrement().primaryKey(),
   organizationId: int("organization_id").notNull().references(() => organizations.id, { onDelete: "cascade" }),
@@ -108,9 +118,18 @@ export const notifications = mysqlTable("skillhub_notifications", {
   type: varchar("type", { length: 80 }).notNull(),
   title: varchar("title", { length: 220 }).notNull(),
   body: text("body").notNull(),
+  targetVideoId: int("target_video_id").references(() => skillVideos.id, { onDelete: "set null" }),
   readAt: timestamp("read_at"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
+
+export const savedVideos = mysqlTable("skillhub_saved_videos", {
+  id: int("id").autoincrement().primaryKey(),
+  organizationId: int("organization_id").notNull().references(() => organizations.id, { onDelete: "cascade" }),
+  userId: int("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  videoId: int("video_id").notNull().references(() => skillVideos.id, { onDelete: "cascade" }),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+}, table => ({ saveIdx: uniqueIndex("skillhub_saved_videos_user_video_idx").on(table.userId, table.videoId) }));
 
 export const pointTransactions = mysqlTable("skillhub_point_transactions", {
   id: int("id").autoincrement().primaryKey(),
@@ -121,6 +140,29 @@ export const pointTransactions = mysqlTable("skillhub_point_transactions", {
   referenceId: varchar("reference_id", { length: 120 }),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
+
+export const auditLogs = mysqlTable("skillhub_audit_logs", {
+  id: int("id").autoincrement().primaryKey(),
+  organizationId: int("organization_id").notNull().references(() => organizations.id, { onDelete: "cascade" }),
+  actorId: int("actor_id").references(() => users.id, { onDelete: "set null" }),
+  action: varchar("action", { length: 120 }).notNull(),
+  entityType: varchar("entity_type", { length: 80 }).notNull(),
+  entityId: varchar("entity_id", { length: 120 }),
+  metadata: json("metadata"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const organizationIntegrations = mysqlTable("skillhub_organization_integrations", {
+  id: int("id").autoincrement().primaryKey(),
+  organizationId: int("organization_id").notNull().references(() => organizations.id, { onDelete: "cascade" }),
+  kind: varchar("kind", { length: 40 }).notNull(),
+  enabled: boolean("enabled").default(false).notNull(),
+  config: json("config"),
+  lastTestedAt: timestamp("last_tested_at"),
+  lastTestStatus: varchar("last_test_status", { length: 40 }),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().onUpdateNow().notNull(),
+}, table => ({ kindIdx: uniqueIndex("skillhub_integrations_org_kind_idx").on(table.organizationId, table.kind) }));
 
 export type Organization = typeof organizations.$inferSelect;
 export type User = typeof users.$inferSelect;
