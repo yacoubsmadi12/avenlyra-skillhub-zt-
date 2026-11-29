@@ -209,3 +209,10 @@ h1, h2, h3, h4 { font-family: Manrope, "IBM Plex Sans Arabic", ui-sans-serif, sa
 .admin-view main > div > div.rounded-2xl, .admin-view main > div.rounded-2xl { border-radius: 16px; border-color: var(--avenlyra-line); box-shadow: 0 8px 22px rgba(18,47,59,.035); }
 .tiktok-card { border-radius: 22px !important; }
 @media (max-width: 640px) { .tiktok-card { border-radius: 0 !important; } }
+
+.feed-view .ranking-panel { border-color: #d8e8e4; }
+.ranking-panel { animation: rise-in .35s ease-out both; }
+.ranking-panel .rounded-xl { border-radius: 12px; }
+@media (max-width: 1279px) {
+  .feed-view .ranking-panel { margin-top: 0; }
+}

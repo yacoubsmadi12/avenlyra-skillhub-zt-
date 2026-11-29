@@ -7,7 +7,7 @@
 ## Employee discovery experience
 - [ ] Home is a dynamic approved-content video discovery feed with Featured by Administration, Recommended for You, Trending Skills, Recently Uploaded, Employees You Follow, and Most Popular Knowledge Videos sections.
 - [ ] Each video card exposes thumbnail/preview, employee identity, title, description, skill tags, category, date, views, likes, comments, follow, profile, watch, share, and Request Assistance actions.
-- [ ] Global search supports employee, username, skill, title, category, and department discovery with filters.
+- [x] Feed-integrated search supports employee, username, skill, title, category, and department discovery with filters.
 - [ ] Employee profiles expose professional summary, level, badges, skills, approved videos, achievements, followers/following, follow/unfollow, and request assistance actions.
 
 ## Social and knowledge workflow
@@ -32,8 +32,8 @@
 - [ ] Run typecheck, build, and a read-only implementation review; fix confirmed issues before checkpointing.
 
 ## Employee top-navigation workspace
-- [ ] A regular employee lands on a polished workspace with animated top navigation for `Feed`, `Search`, `Upload`, `Saved`, and `Requests`, plus a profile entry.
-- [x] Feed shows user-posted videos in a mobile-first TikTok-style vertical snap feed with prominent video cards, side actions, and category chips; selecting a category filters the visible videos to that category.
+- [ ] A regular employee lands on a polished workspace with animated top navigation for `Feed`, `Upload`, `Saved`, and `Requests`, plus a profile entry; Feed includes integrated search instead of a separate Search destination.
+- [x] Feed shows user-posted videos in a mobile-first TikTok-style vertical snap feed with prominent video cards, side actions, category chips, integrated search, and a ranking panel showing employee position, points, level, and nearest-competitor gap; selecting a category filters the visible videos to that category.
 - [ ] Search supports finding an employee, a specific video, or a skill, with visible result-type filters.
 - [ ] Upload lets an employee choose a video, enter title and description, add hashtags, choose a category, choose a video background color, and submit it for review.
 - [ ] Saved lists bookmarked videos; Requests separates received and sent requests with status labels.
