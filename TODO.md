@@ -17,7 +17,7 @@
 - [ ] Request Assistance opens a form containing request title, description, related video, skill, preferred date/time, session type, and notes.
 
 ## Gamification and notifications
-- [ ] Employee achievements show current level, total points, progress to next level, badges, rank, contribution history, and organizational leaderboard.
+- [x] Rank explains the demo scoring model (+100 approved video, +75 completed session, +5 capped helpful reaction, +25 per 500-view milestone), shows level thresholds, current points, progress, and organizational leaderboard; server-side point transactions remain to be persisted.
 - [ ] Notifications center includes follower, moderation, requests, sessions, likes/comments, followed videos, featured videos, levels, badges, and rewards; unread state is visible.
 
 ## Administrator center

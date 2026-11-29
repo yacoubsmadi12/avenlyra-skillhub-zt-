@@ -43,3 +43,5 @@ The employee experience is refined into a horizontal top-navigation workspace wi
 ## Visual refinement direction
 
 The shared visual system now uses Manrope with IBM Plex Sans Arabic fallback, a calmer warm-green workspace background, a navy/teal accent hierarchy, lighter borders, and restrained radii. Internal employee surfaces are intentionally differentiated: Feed remains immersive and mobile-first, Search is discovery-oriented, Upload reads as a contribution studio, Saved as a personal library, Requests as an operational queue, Profile as a professional identity page, and Admin as a compact operations center.
+
+The dedicated Rank workspace explains the contribution scoring model: approved skill video +100, completed knowledge session +75, helpful reaction +5 with a weekly cap, and each 500-view milestone +25. Levels are Contributor (0–999), Skilled Member (1,000–1,999), Mentor (2,000–2,299), and Knowledge Expert (2,300+). The current leaderboard remains demo-backed until points transactions are persisted server-side.
