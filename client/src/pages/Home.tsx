@@ -159,7 +159,7 @@ function SceneHero({ eyebrow, title, description, image, tone }: { eyebrow: stri
 }
 
 function RankKnowledgeScene() {
-  return <div className="rank-scene" aria-label="Collaborative knowledge illustration" role="img"><img src="/rank-knowledge-scene.png" alt="" /><div className="rank-scene-wash" /><span className="rank-scene-dot rank-scene-dot-one" /><span className="rank-scene-dot rank-scene-dot-two" /><span className="rank-scene-dot rank-scene-dot-three" /><span className="rank-scene-spark">✦</span><span className="rank-scene-glow" /></div>;
+  return <div className="rank-scene" aria-label="Progress and healthy competition illustration" role="img"><img src="/manus-storage/async-images/Kz1LLEUTfWiNpmOzZUaSyK/image-1.webp" alt="" /><div className="rank-scene-wash" /><span className="rank-scene-dot rank-scene-dot-one" /><span className="rank-scene-dot rank-scene-dot-two" /><span className="rank-scene-dot rank-scene-dot-three" /><span className="rank-scene-spark">✦</span><span className="rank-scene-glow" /></div>;
 }
 
 function RankingView({ userName }: { userName: string }) {
