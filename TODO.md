@@ -30,3 +30,11 @@
 - [ ] Keep authentication, database, and tRPC architecture intact; future domain tables must enforce tenant isolation, ownership, moderation authorization, secure file access, auditable points, and valid request state transitions server-side.
 - [ ] Serve `GET /manus-routes.json` with the current SPA route set.
 - [ ] Run typecheck, build, and a read-only implementation review; fix confirmed issues before checkpointing.
+
+## Employee top-navigation workspace
+- [ ] A regular employee lands on a polished workspace with animated top navigation for `Feed`, `Search`, `Upload`, `Saved`, and `Requests`, plus a profile entry.
+- [ ] Feed shows user-posted videos and category chips; selecting a category filters the visible videos to that category.
+- [ ] Search supports finding an employee, a specific video, or a skill, with visible result-type filters.
+- [ ] Upload lets an employee choose a video, enter title and description, add hashtags, choose a category, choose a video background color, and submit it for review.
+- [ ] Saved lists bookmarked videos; Requests separates received and sent requests with status labels.
+- [ ] Profile supports edit affordances for title and photo, shows followers, experience years, level progress, badges, a LinkedIn badge action, and a `My Videos` section.

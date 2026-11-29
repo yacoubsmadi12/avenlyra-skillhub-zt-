@@ -35,3 +35,7 @@ Three possible directions: editorial dark enterprise studio (0.07), frosted prod
 ## Delivery scope
 
 The first implementation will make the core journeys legible and clickable in Preview: admin/employee role switch, feed discovery, search, people, video upload entry, request modal, moderation tabs/actions, leaderboard, and notifications. Database-backed CRUD, LDAP/SMTP transport, file storage, email delivery, and audited points transactions remain the next server-side implementation slice and will build on the preserved application seams rather than fake frontend authority.
+
+## Employee workspace refinement
+
+The employee experience is refined into a horizontal top-navigation workspace with animated active states for Feed, Search, Upload, Saved, and Requests, plus a profile menu. Feed keeps category chips and filters the seeded knowledge cards by category. Search covers people, videos, and skills. Upload exposes file selection, title, description, hashtags, category, and background-color controls with a pending-review confirmation. Saved and Requests have focused empty/data states. Profile includes editable title/photo affordances, followers, experience, level progress, badges, LinkedIn badge sharing, and My Videos. These interactions remain local UI state until the matching server CRUD procedures are implemented.
