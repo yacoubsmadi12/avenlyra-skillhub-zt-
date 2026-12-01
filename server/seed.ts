@@ -1,6 +1,6 @@
-import { and, eq } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { closeDb, getDb } from "./db";
-import { organizations, users, videoCategories, skillVideos, notifications, pointTransactions } from "../drizzle/schema";
+import { organizations, users, videoCategories, skillVideos, videoComments, notifications, pointTransactions } from "../drizzle/schema";
 import { hashPassword } from "./auth/local";
 
 async function seed() {
@@ -41,17 +41,31 @@ async function seed() {
   const employee = seededUsers["user@demo.skillhub.local"];
   const admin = seededUsers["admin@demo.skillhub.local"];
   const videos = [
-    { owner: mentor, category: "Engineering", title: "Build a resilient API gateway", description: "A practical walkthrough of rate limiting, retries, and observability patterns we use in production.", hashtags: ["APIs", "Reliability", "AWS"], durationSeconds: 522, isFeatured: true },
-    { owner: mentor, category: "Leadership", title: "The 10-minute incident debrief", description: "A lightweight format for learning after incidents while the context is still fresh.", hashtags: ["SRE", "Learning", "Ops"], durationSeconds: 371, isFeatured: false },
-    { owner: employee, category: "Product & Design", title: "Design reviews that move work forward", description: "Four prompts for turning feedback into a shared decision instead of another round of comments.", hashtags: ["Design", "Feedback", "Teams"], durationSeconds: 318, isFeatured: true },
-    { owner: employee, category: "Data & Analytics", title: "SQL patterns for cleaner reporting", description: "Window functions, CTEs, and small habits that keep analytics queries readable.", hashtags: ["SQL", "Analytics", "Data"], durationSeconds: 546, isFeatured: false },
-    { owner: mentor, category: "People & Culture", title: "A better first week for new joiners", description: "Small, repeatable rituals that help a new teammate build context and confidence faster.", hashtags: ["Culture", "People", "Onboarding"], durationSeconds: 277, isFeatured: false },
-    { owner: mentor, category: "Engineering", title: "Practical threat modeling", description: "A quick way to spot the highest-impact risks before a feature reaches implementation.", hashtags: ["Security", "Risk", "Architecture"], durationSeconds: 445, isFeatured: false },
+    { owner: mentor, category: "Engineering", videoUrl: "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4", title: "Build a resilient API gateway", description: "A practical walkthrough of rate limiting, retries, and observability patterns we use in production.", hashtags: ["APIs", "Reliability", "AWS"], durationSeconds: 522, isFeatured: true },
+    { owner: mentor, category: "Leadership", videoUrl: "https://media.w3.org/2010/05/sintel/trailer.mp4", title: "The 10-minute incident debrief", description: "A lightweight format for learning after incidents while the context is still fresh.", hashtags: ["SRE", "Learning", "Ops"], durationSeconds: 371, isFeatured: false },
+    { owner: employee, category: "Product & Design", videoUrl: "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4", title: "Design reviews that move work forward", description: "Four prompts for turning feedback into a shared decision instead of another round of comments.", hashtags: ["Design", "Feedback", "Teams"], durationSeconds: 318, isFeatured: true },
+    { owner: employee, category: "Data & Analytics", videoUrl: "https://media.w3.org/2010/05/sintel/trailer.mp4", title: "SQL patterns for cleaner reporting", description: "Window functions, CTEs, and small habits that keep analytics queries readable.", hashtags: ["SQL", "Analytics", "Data"], durationSeconds: 546, isFeatured: false },
+    { owner: mentor, category: "People & Culture", videoUrl: "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4", title: "A better first week for new joiners", description: "Small, repeatable rituals that help a new teammate build context and confidence faster.", hashtags: ["Culture", "People", "Onboarding"], durationSeconds: 277, isFeatured: false },
+    { owner: mentor, category: "Engineering", videoUrl: "https://media.w3.org/2010/05/sintel/trailer.mp4", title: "Practical threat modeling", description: "A quick way to spot the highest-impact risks before a feature reaches implementation.", hashtags: ["Security", "Risk", "Architecture"], durationSeconds: 445, isFeatured: false },
   ];
   for (const video of videos) {
     if (!video.owner || !categories[video.category]) continue;
     const existing = (await db.select().from(skillVideos).where(and(eq(skillVideos.organizationId, organization.id), eq(skillVideos.title, video.title))).limit(1))[0];
-    if (!existing) await db.insert(skillVideos).values({ organizationId: organization.id, ownerId: video.owner.id, categoryId: categories[video.category].id, title: video.title, description: video.description, hashtags: JSON.stringify(video.hashtags), status: "approved", isFeatured: video.isFeatured, durationSeconds: video.durationSeconds, views: Math.floor(Math.random() * 1200) + 180, likes: Math.floor(Math.random() * 90) + 12 });
+    if (!existing) await db.insert(skillVideos).values({ organizationId: organization.id, ownerId: video.owner.id, categoryId: categories[video.category].id, title: video.title, description: video.description, hashtags: JSON.stringify(video.hashtags), videoUrl: video.videoUrl, status: "approved", isFeatured: video.isFeatured, durationSeconds: video.durationSeconds, views: Math.floor(Math.random() * 1200) + 180, likes: Math.floor(Math.random() * 90) + 12 });
+    else if (existing.videoUrl !== video.videoUrl) await db.update(skillVideos).set({ videoUrl: video.videoUrl }).where(eq(skillVideos.id, existing.id));
+  }
+  await db.update(skillVideos).set({ videoUrl: "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4" }).where(and(eq(skillVideos.organizationId, organization.id), sql`${skillVideos.videoUrl} IS NULL`));
+
+  const commentSeeds = [
+    { title: "Build a resilient API gateway", author: employee, body: "The retry and observability checklist is especially useful. I am adding it to our next platform review." },
+    { title: "Design reviews that move work forward", author: mentor, body: "The decision prompts make it much easier to keep feedback focused and actionable." },
+    { title: "The 10-minute incident debrief", author: employee, body: "This is a great lightweight format for keeping learning blameless and practical." },
+  ];
+  for (const seedComment of commentSeeds) {
+    const video = (await db.select().from(skillVideos).where(and(eq(skillVideos.organizationId, organization.id), eq(skillVideos.title, seedComment.title))).limit(1))[0];
+    if (!video || !seedComment.author) continue;
+    const existingComment = (await db.select().from(videoComments).where(and(eq(videoComments.videoId, video.id), eq(videoComments.authorId, seedComment.author.id), eq(videoComments.body, seedComment.body))).limit(1))[0];
+    if (!existingComment) await db.insert(videoComments).values({ organizationId: organization.id, videoId: video.id, authorId: seedComment.author.id, body: seedComment.body });
   }
   if (employee) {
     const welcome = (await db.select().from(notifications).where(and(eq(notifications.userId, employee.id), eq(notifications.type, "welcome"))).limit(1))[0];

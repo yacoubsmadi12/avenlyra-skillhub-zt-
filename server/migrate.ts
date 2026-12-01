@@ -16,7 +16,13 @@ async function migrate() {
       await connection.query(featureSql);
       await connection.query("INSERT INTO skillhub_schema_migrations (name) VALUES ('0001_skillhub_admin_features')");
     }
-    console.log("MySQL migration complete: SkillHub tables and admin features are ready.");
+    const [mediaRows] = await connection.query("SELECT name FROM skillhub_schema_migrations WHERE name = '0002_skillhub_video_comments'");
+    if (!(mediaRows as Array<{ name: string }>).length) {
+      const mediaSql = await fs.readFile(path.resolve("drizzle/0002_skillhub_video_comments.sql"), "utf8");
+      await connection.query(mediaSql);
+      await connection.query("INSERT INTO skillhub_schema_migrations (name) VALUES ('0002_skillhub_video_comments')");
+    }
+    console.log("MySQL migration complete: SkillHub tables, media, and comments are ready.");
   } finally {
     await connection.end();
   }

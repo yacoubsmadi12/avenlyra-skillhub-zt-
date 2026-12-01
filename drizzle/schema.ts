@@ -68,6 +68,7 @@ export const skillVideos = mysqlTable("skillhub_skill_videos", {
   description: text("description").notNull(),
   hashtags: text("hashtags"),
   storageKey: text("storage_key"),
+  videoUrl: text("video_url"),
   thumbnailKey: text("thumbnail_key"),
   status: mysqlEnum("status", videoStatusValues).default("pending").notNull(),
   isFeatured: boolean("is_featured").default(false).notNull(),
@@ -77,6 +78,15 @@ export const skillVideos = mysqlTable("skillhub_skill_videos", {
   moderationNote: text("moderation_note"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().onUpdateNow().notNull(),
+});
+
+export const videoComments = mysqlTable("skillhub_video_comments", {
+  id: int("id").autoincrement().primaryKey(),
+  organizationId: int("organization_id").notNull().references(() => organizations.id, { onDelete: "cascade" }),
+  videoId: int("video_id").notNull().references(() => skillVideos.id, { onDelete: "cascade" }),
+  authorId: int("author_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  body: text("body").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
 export const employeeFollows = mysqlTable("skillhub_employee_follows", {

@@ -6,7 +6,7 @@ import { deleteLocalSession, getDb, isDatabaseConfigured } from "./db";
 import { getSessionCookieOptions } from "./_core/cookies";
 import { systemRouter } from "./_core/systemRouter";
 import { adminProcedure, protectedProcedure, publicProcedure, router } from "./_core/trpc";
-import { assistanceRequests, auditLogs, notifications, organizationIntegrations, organizations, requestMessages, requestStatusValues, savedVideos, skillVideos, users, videoCategories } from "../drizzle/schema";
+import { assistanceRequests, auditLogs, notifications, organizationIntegrations, organizations, requestMessages, requestStatusValues, savedVideos, skillVideos, users, videoCategories, videoComments } from "../drizzle/schema";
 
 const demoAccounts = [
   { role: "admin" as const, username: "admin", name: "Demo Admin", email: "admin@demo.skillhub.local", password: "admin123", organizationSlug: "demo" },
@@ -50,15 +50,27 @@ export const appRouter = router({
     bootstrap: protectedProcedure.query(async ({ ctx }) => {
       const db = await getDb(); if (!db) throw new Error("MySQL is not configured");
       const oid = orgId(ctx.user);
-      const [categoryRows, videoRows, savedRows, requestRows, notificationRows, rankRows] = await Promise.all([
+      const [categoryRows, videoRows, commentCountRows, savedRows, requestRows, notificationRows, rankRows] = await Promise.all([
         db.select().from(videoCategories).where(and(eq(videoCategories.organizationId, oid), eq(videoCategories.isActive, true))).orderBy(videoCategories.displayOrder),
         db.select({ video: skillVideos, owner: users, category: videoCategories }).from(skillVideos).innerJoin(users, eq(skillVideos.ownerId, users.id)).leftJoin(videoCategories, eq(skillVideos.categoryId, videoCategories.id)).where(and(eq(skillVideos.organizationId, oid), eq(skillVideos.status, "approved"))).orderBy(desc(skillVideos.createdAt)),
+        db.select({ videoId: videoComments.videoId, count: sql<number>`count(*)` }).from(videoComments).where(eq(videoComments.organizationId, oid)).groupBy(videoComments.videoId),
         db.select({ videoId: savedVideos.videoId }).from(savedVideos).where(and(eq(savedVideos.organizationId, oid), eq(savedVideos.userId, ctx.user.id))),
         db.select({ request: assistanceRequests, requester: users }).from(assistanceRequests).innerJoin(users, eq(assistanceRequests.requesterId, users.id)).where(or(eq(assistanceRequests.requesterId, ctx.user.id), eq(assistanceRequests.expertId, ctx.user.id))).orderBy(desc(assistanceRequests.createdAt)),
         db.select().from(notifications).where(and(eq(notifications.organizationId, oid), eq(notifications.userId, ctx.user.id))).orderBy(desc(notifications.createdAt)).limit(30),
         db.select({ id: users.id, name: users.name, role: users.role, points: users.points, department: users.department }).from(users).where(and(eq(users.organizationId, oid), eq(users.status, "active"))).orderBy(desc(users.points)).limit(50),
       ]);
-      return { categories: categoryRows, videos: videoRows, savedIds: savedRows.map((row: { videoId: number }) => row.videoId), requests: requestRows, notifications: notificationRows, rankings: rankRows };
+      return { categories: categoryRows, videos: videoRows, commentCounts: Object.fromEntries(commentCountRows.map((row: { videoId: number; count: number | string }) => [row.videoId, Number(row.count)])), savedIds: savedRows.map((row: { videoId: number }) => row.videoId), requests: requestRows, notifications: notificationRows, rankings: rankRows };
+    }),
+    comments: protectedProcedure.input(z.object({ videoId: z.number() })).query(async ({ input, ctx }) => {
+      const db = await getDb(); if (!db) throw new Error("MySQL is not configured");
+      return db.select({ comment: videoComments, author: users }).from(videoComments).innerJoin(users, eq(videoComments.authorId, users.id)).where(and(eq(videoComments.organizationId, ctx.user.organizationId), eq(videoComments.videoId, input.videoId))).orderBy(videoComments.createdAt);
+    }),
+    addComment: protectedProcedure.input(z.object({ videoId: z.number(), body: z.string().trim().min(1).max(1000) })).mutation(async ({ input, ctx }) => {
+      const db = await getDb(); if (!db) throw new Error("MySQL is not configured");
+      const video = (await db.select({ id: skillVideos.id }).from(skillVideos).where(and(eq(skillVideos.id, input.videoId), eq(skillVideos.organizationId, ctx.user.organizationId), eq(skillVideos.status, "approved"))).limit(1))[0];
+      if (!video) throw new Error("Video not found");
+      const result = await db.insert(videoComments).values({ organizationId: ctx.user.organizationId, videoId: input.videoId, authorId: ctx.user.id, body: input.body });
+      const id = Number(result[0].insertId); await audit(ctx.user, "comment.created", "video", input.videoId, { commentId: id }); return { id };
     }),
     toggleSaved: protectedProcedure.input(z.object({ videoId: z.number() })).mutation(async ({ input, ctx }) => {
       const db = await getDb(); if (!db) throw new Error("MySQL is not configured");
